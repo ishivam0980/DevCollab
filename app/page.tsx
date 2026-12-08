@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { useIsDesktop } from '@/hooks/useIsDesktop';
 
 /* ═══════════════════════════════════════════
    ANIMATIONS
@@ -68,26 +68,11 @@ function useHorizontalScroll() {
 }
 
 /* ═══════════════════════════════════════════
-   DEPLOYED URL ENTRY
-   Small screens → sign-up. Large screens → dashboard.
+   MAIN
    ═══════════════════════════════════════════ */
 export default function HomePage() {
+  const { data: session, status } = useSession();
   const router = useRouter();
-  const isDesktop = useIsDesktop();
-
-  useEffect(() => {
-    if (isDesktop === null) return;
-    router.replace(isDesktop ? '/dashboard' : '/sign-up');
-  }, [isDesktop, router]);
-
-  return (
-    <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center">
-      <div className="w-8 h-8 rounded-full border-t-2 border-cyan-400 animate-spin" />
-    </div>
-  );
-}
-
-function MarketingLanding() {
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -99,7 +84,8 @@ function MarketingLanding() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    if (status === 'authenticated') router.push('/dashboard');
+  }, [status, router]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -493,5 +479,3 @@ function MarketingLanding() {
     </div>
   );
 }
-
-export { MarketingLanding };
